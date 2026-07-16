@@ -1,0 +1,264 @@
+<!DOCTYPE html><html><head><meta charset="UTF-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Dashboard</title><link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.1/css/all.min.css"><style>
+*{margin:0;padding:0;box-sizing:border-box}body{font-family:Segoe UI,sans-serif;background:#f3f4f6;line-height:1.6}
+.header{background:#3b82f6;color:white;padding:1rem 2rem;display:flex;justify-content:space-between;align-items:center;position:sticky;top:0;z-index:50}
+.main{max-width:1400px;margin:2rem auto;padding:0 1rem}
+.stats-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:1rem;margin-bottom:2rem}
+.stat-card{background:white;padding:1.2rem;border-radius:8px;display:flex;gap:1rem;align-items:center;box-shadow:0 1px 3px rgba(0,0,0,.1);position:relative}
+.card{background:white;border-radius:8px;box-shadow:0 1px 3px rgba(0,0,0,.1);margin-bottom:1.5rem;overflow:hidden}
+.card-header{padding:1rem;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:.5rem}
+.card-body{padding:1rem}
+.btn{padding:.5rem 1rem;border:none;border-radius:6px;cursor:pointer;font-size:.875rem;display:inline-flex;gap:.5rem;align-items:center;text-decoration:none;font-weight:600}
+.btn-primary{background:#3b82f6;color:white}.btn-secondary{background:#6b7280;color:white}.btn-danger{background:#ef4444;color:white}.btn-success{background:#10b981;color:white}.btn-warning{background:#f59e0b;color:white}
+.btn-ghost{background:#f3f4f6;color:#374151;border:1px solid #e5e7eb}.btn-sm{padding:.32rem .6rem;font-size:.75rem}
+.tabs{display:flex;gap:.5rem;border-bottom:2px solid #e5e7eb;margin-bottom:1rem}.tab{padding:.5rem 1rem;background:none;border:none;cursor:pointer;border-bottom:2px solid transparent;font-weight:600;color:#6b7280;margin-bottom:-2px}.tab.active{color:#3b82f6;border-bottom-color:#3b82f6}.tab-content{display:none}.tab-content.active{display:block}
+.item-card{background:#f9fafb;border:1px solid #e5e7eb;padding:10px;border-radius:8px;display:flex;justify-content:space-between;align-items:center;margin-bottom:8px}
+.course-tag{display:inline-flex;gap:8px;padding:8px 14px;border-radius:20px;color:white;margin:4px;font-size:.85rem;align-items:center}
+.calendar-grid{display:grid;grid-template-columns:repeat(7,1fr);gap:5px;text-align:center}.calendar-day{padding:.5rem;border:1px solid #e5e7eb;border-radius:4px;min-height:60px;position:relative;background:white}.calendar-day-header{font-weight:600;color:#6b7280;font-size:.75rem;padding:4px}.calendar-today{background:#dbeafe;border-color:#3b82f6}
+.calendar-dots{display:flex;gap:2px;justify-content:center;flex-wrap:wrap;position:absolute;bottom:4px;left:0;right:0}.calendar-dot{width:6px;height:6px;border-radius:50%}.dot-exam{background:#3b82f6}.dot-task{background:#10b981}.dot-session{background:#f59e0b}.dot-assignment{background:#8b5cf6}.dot-quiz{background:#ec4899}
+.timer-display{text-align:center}.timer-circle{width:200px;height:200px;margin:0 auto 1rem;border-radius:50%;background:conic-gradient(#3b82f6 0deg,#e5e7eb 0deg);display:flex;align-items:center;justify-content:center;padding:8px}.timer-circle-inner{width:180px;height:180px;background:white;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center}.timer-time{font-size:2.2rem;font-weight:bold}
+.modal{display:none;position:fixed;left:0;top:0;width:100%;height:100%;background:rgba(0,0,0,.5);z-index:1000;overflow:auto}.modal-content{background:white;margin:5% auto;padding:2rem;border-radius:8px;width:90%;max-width:500px}.form-group{margin-bottom:1rem}input,select,textarea{width:100%;padding:.6rem;border:1px solid #d1d5db;border-radius:6px}.close{float:right;font-size:24px;cursor:pointer;color:#6b7280}
+.badge{padding:2px 6px;border-radius:4px;font-size:.7rem;font-weight:700}.empty-state{color:#9ca3af;text-align:center;padding:1rem}
+.dashboard-grid{display:grid;grid-template-columns:2fr 1fr;gap:1.5rem;align-items:start}@media(max-width:900px){.dashboard-grid{grid-template-columns:1fr}}
+.top-grid{display:grid;grid-template-columns:1.2fr .9fr;gap:1.2rem;margin-bottom:1.5rem}@media(max-width:900px){.top-grid{grid-template-columns:1fr}}
+.progress-track{background:#e5e7eb;height:8px;border-radius:999px;overflow:hidden}.progress-bar{height:100%;border-radius:999px;transition:width .5s}
+/* Chatbox - Meta AI active style */
+#chatbot-btn{position:fixed;bottom:22px;right:22px;width:60px;height:60px;border-radius:50%;background:linear-gradient(135deg,#7c5cff,#3b82f6);color:#fff;border:none;box-shadow:0 12px 32px rgba(124,92,255,.4);cursor:pointer;z-index:90;display:grid;place-items:center;font-size:24px;transition:.2s}
+#chatbot-btn:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 16px 40px rgba(124,92,255,.5)}
+#chatbot-panel{position:fixed;bottom:92px;right:22px;width:380px;max-width:calc(100vw - 24px);height:540px;background:#fff;border:1px solid #e5e7eb;border-radius:18px;box-shadow:0 20px 60px rgba(0,0,0,.18);display:none;flex-direction:column;overflow:hidden;z-index:90}
+#chatbot-panel.open{display:flex}
+.chat-head{padding:14px 16px;border-bottom:1px solid #e5e7eb;display:flex;justify-content:space-between;align-items:center;background:linear-gradient(180deg,#fff,#f7f7ff);font-weight:700}
+.chat-head small{font-weight:500;color:#6b7280;font-size:.75rem;display:block}
+.chat-body{flex:1;overflow:auto;padding:14px;display:flex;flex-direction:column;gap:12px;background:#f9fafb}
+.msg{max-width:86%;padding:10px 14px;border-radius:16px;font-size:.9rem;line-height:1.5;animation:pop .2s ease;word-wrap:break-word}
+.msg.user{align-self:flex-end;background:linear-gradient(135deg,#7c5cff,#3b82f6);color:#fff;border-bottom-right-radius:6px;box-shadow:0 4px 12px rgba(124,92,255,.25)}
+.msg.bot{align-self:flex-start;background:#fff;border:1px solid #e5e7eb;color:#111827;border-bottom-left-radius:6px}
+.msg.bot b{color:#111827}.msg.bot code{background:#f3f4f6;padding:2px 6px;border-radius:4px;font-size:.85em}
+.chat-input{display:flex;gap:8px;padding:12px;border-top:1px solid #e5e7eb;background:#fff;align-items:center}
+.chat-input input{flex:1;border:1px solid #e5e7eb;background:#f3f4f6;border-radius:999px;padding:10px 16px;outline:none;font-size:.9rem}
+.chat-input input:focus{border-color:#7c5cff;box-shadow:0 0 0 4px #ede8ff;background:#fff}
+.chat-input button{border:none;background:linear-gradient(135deg,#7c5cff,#3b82f6);color:#fff;width:42px;height:42px;border-radius:50%;cursor:pointer;display:grid;place-items:center;flex-shrink:0}
+.typing{display:flex;gap:4px;padding:8px 12px;background:#fff;border:1px solid #e5e7eb;border-radius:12px;align-self:flex-start;width:fit-content}
+.typing span{width:6px;height:6px;background:#9ca3af;border-radius:50%;animation:bounce 1.2s infinite}
+.typing span:nth-child(2){animation-delay:.2s}.typing span:nth-child(3){animation-delay:.4s}
+@keyframes bounce{0%,80%,100%{transform:translateY(0)}40%{transform:translateY(-6px)}}
+@keyframes pop{from{transform:translateY(6px) scale(.98);opacity:0}to{transform:none;opacity:1}}
+.suggest{display:flex;flex-wrap:wrap;gap:6px;margin-top:8px}.s-chip{font-size:.73rem;padding:5px 10px;border-radius:999px;border:1px solid #e5e7eb;background:#fff;cursor:pointer;color:#4b5563;transition:.15s}.s-chip:hover{border-color:#7c5cff;color:#7c5cff;background:#f5f3ff}
+
+/* === Reminder Popup with Snooze + Ring === */
+#reminderPopupOverlay{position:fixed;inset:0;background:rgba(0,0,0,.55);backdrop-filter:blur(6px);z-index:9998;display:none;place-items:center;animation:fadeIn .2s ease}
+#reminderPopupOverlay.show{display:grid}
+.reminder-popup{background:white;border-radius:16px;box-shadow:0 20px 60px rgba(0,0,0,.3);width:90%;max-width:420px;padding:0;overflow:hidden;animation:popIn .3s cubic-bezier(.34,1.56,.64,1);border:1px solid #e5e7eb}
+@keyframes popIn{from{transform:scale(.85) translateY(20px);opacity:0}to{transform:scale(1) translateY(0);opacity:1}}
+@keyframes fadeIn{from{opacity:0}to{opacity:1}}
+@keyframes ringShake{0%,100%{transform:rotate(0)}10%,30%,50%,70%,90%{transform:rotate(-4deg)}20%,40%,60%,80%{transform:rotate(4deg)}}
+.popup-header{padding:1.2rem 1.4rem 1rem;display:flex;gap:1rem;align-items:center;border-bottom:1px solid #f3f4f6;background:linear-gradient(135deg,#fef3c7 0%,#fffbeb 100%)}
+.popup-icon{width:52px;height:52px;border-radius:50%;background:linear-gradient(135deg,#f59e0b,#f97316);display:grid;place-items:center;font-size:1.6rem;color:white;box-shadow:0 4px 14px rgba(245,158,11,.4);animation:ringShake 1.2s ease-in-out infinite}
+.popup-header h3{font-size:1.1rem;font-weight:700;color:#111827;margin:0}
+.popup-header small{color:#92400e;font-size:.8rem;font-weight:600;text-transform:uppercase;letter-spacing:.05em}
+.popup-body{padding:1.2rem 1.4rem}
+.popup-body p{color:#374151;font-size:.95rem;line-height:1.5;margin:0 0 .6rem}
+.popup-body .popup-time{font-size:.8rem;color:#6b7280;background:#f9fafb;padding:6px 10px;border-radius:6px;display:inline-flex;gap:6px;align-items:center;margin-top:.4rem}
+.popup-actions{padding:1rem 1.4rem;background:#f9fafb;display:flex;gap:.6rem;flex-wrap:wrap;border-top:1px solid #e5e7eb}
+.popup-actions .btn{flex:1;justify-content:center;min-width:90px}
+.btn-snooze{background:#f3f4f6;color:#374151;border:1px solid #d1d5db}
+.btn-snooze:hover{background:#e5e7eb}
+.btn-dismiss{background:#ef4444;color:white}
+.btn-dismiss:hover{background:#dc2626}
+.ring-indicator{display:flex;align-items:center;gap:6px;font-size:.78rem;color:#f59e0b;font-weight:600;margin-top:.6rem}
+.ring-dot{width:8px;height:8px;background:#f59e0b;border-radius:50%;animation:pulseDot 1.2s infinite}
+@keyframes pulseDot{0%,100%{transform:scale(1);opacity:1}50%{transform:scale(1.4);opacity:.7}}
+
+</style></head><body>
+<div class="header"><div><i class="fas fa-book"></i> <b>StudyPlanner</b></div><div style="display:flex;gap:.5rem;align-items:center;flex-wrap:wrap"><input id="globalSearch" placeholder="Search..." style="padding:.45rem .7rem;border-radius:6px;border:none;min-width:140px"><span id="username" style="font-weight:600">...</span><button id="addSessionBtn" class="btn btn-secondary" style="background:#10b981"><i class="fas fa-plus"></i> Log Study</button>
+<a href="timetable.html" class="btn btn-secondary"><i class="fas fa-table"></i> Timetable</a><a href="analytics.html" class="btn btn-secondary"><i class="fas fa-chart-bar"></i></a><button id="logoutBtn" class="btn btn-secondary"><i class="fas fa-sign-out-alt"></i></button></div></div>
+<main class="main">
+<!-- STATS WITH RESTART RESTORED -->
+<div class="stats-grid">
+  <div class="stat-card"><i class="fas fa-tasks" style="color:#3b82f6;font-size:1.8rem"></i><div style="flex:1"><small>Today's Tasks</small><p id="todayTasks" style="font-weight:bold;font-size:1.4rem">0/0</p><small id="progressTasksText" style="color:#6b7280;font-size:.72rem">0/0 tasks</small></div></div>
+  <div class="stat-card"><i class="fas fa-clock" style="color:#10b981;font-size:1.8rem"></i><div style="flex:1"><small>Study Hours</small><p id="studyHours" style="font-weight:bold;font-size:1.4rem">0h</p><small id="totalHoursDetail" style="color:#6b7280;font-size:.72rem">0h total • <span id="streakDetail">0 days</span></small></div><button id="resetHoursBtn" class="btn btn-ghost btn-sm" title="Restart Hours"><i class="fas fa-rotate"></i> Restart</button></div>
+  <div class="stat-card"><i class="fas fa-fire" style="color:#f59e0b;font-size:1.8rem"></i><div style="flex:1"><small>Study Streak</small><p id="studyStreak" style="font-weight:bold;font-size:1.4rem">0 days</p><small style="color:#6b7280;font-size:.72rem">Daily focus</small></div><button id="resetStreakBtn" class="btn btn-ghost btn-sm" title="Restart Streak"><i class="fas fa-rotate"></i> Restart</button></div>
+  <div class="stat-card"><i class="fas fa-calendar" style="color:#ef4444;font-size:1.8rem"></i><div><small>Next Exam</small><p id="nextExam" style="font-weight:bold;font-size:1.4rem">None</p></div></div>
+</div>
+
+<!-- RESTORED: Upcoming Reminders + Progress Overview -->
+<div class="top-grid">
+  <div class="card" style="border-top:3px solid #f59e0b">
+    <div class="card-header"><h3><i class="fas fa-bell" style="color:#f59e0b"></i> Upcoming Reminders — Enable Notifications</h3><div style="display:flex;gap:6px;align-items:center;flex-wrap:wrap"><button id="enableNotifBtn" class="btn btn-ghost btn-sm" style="border-radius:999px"><i class="fas fa-bell-slash"></i> Enable</button><button id="disableNotifBtn" class="btn btn-danger btn-sm" style="border-radius:999px;display:none"><i class="fas fa-bell-slash"></i> Disable</button><button id="testRemBtn" class="btn btn-secondary btn-sm" style="border-radius:999px"><i class="fas fa-volume-up"></i> Test Sound</button></div></div>
+    <div class="card-body"><div id="remindersList"><p class="empty-state">No upcoming deadlines. Add tasks/assignments due today or tomorrow to see them here.</p></div><p class="empty-state" style="font-size:.78rem;padding-top:6px"><i class="fas fa-bell"></i> You get browser notifications + in-page toast when due today/tomorrow. <b>Enable ↔ Enabled reflects here.</b></p></div>
+  </div>
+  <div class="card" style="border-top:3px solid #3b82f6">
+    <div class="card-header"><h3><i class="fas fa-chart-line" style="color:#3b82f6"></i> Progress Overview</h3><a href="analytics.html" class="btn btn-ghost btn-sm">Details</a></div>
+    <div class="card-body">
+      <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><small>Tasks Completed</small><small id="progressTasksText2">0/0</small></div><div class="progress-track"><div id="progressTasksBar" class="progress-bar" style="width:0%;background:#3b82f6"></div></div></div>
+      <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><small>Assignments</small><small id="progressAssignText">0/0</small></div><div class="progress-track"><div id="progressAssignBar" class="progress-bar" style="width:0%;background:#8b5cf6"></div></div></div>
+      <div style="margin-bottom:12px"><div style="display:flex;justify-content:space-between;margin-bottom:4px"><small>Study Goal</small><small id="progressGoalText">0%</small></div><div class="progress-track"><div id="progressGoalBar" class="progress-bar" style="width:0%;background:#10b981"></div></div></div>
+      <div id="progressSummary" style="background:#f9fafb;border:1px solid #e5e7eb;border-radius:8px;padding:10px;font-size:.85rem;color:#374151;margin-top:6px"></div>
+    </div>
+  </div>
+</div>
+
+<div class="dashboard-grid"><div>
+<div class="card"><div class="card-header"><h3><i class="fas fa-stopwatch"></i> Timer — where study happens</h3><div style="display:flex;gap:.5rem"><select id="timerCourseSelect"><option value="">Select Course</option></select><select id="timerMode"><option value="focus">Focus 25m</option><option value="short">Short 50m</option><option value="long">Long 90m</option></select></div></div><div class="card-body"><div class="timer-display"><div class="timer-circle" id="timerCircle"><div class="timer-circle-inner"><div class="timer-time" id="timerTime">25:00</div><small id="timerLabel">Focus Time</small></div></div><div style="display:flex;gap:.5rem;justify-content:center"><button id="startTimerBtn" class="btn btn-success"><i class="fas fa-play"></i> Start</button><button id="pauseTimerBtn" class="btn btn-secondary" style="display:none"><i class="fas fa-pause"></i> Pause</button><button id="resetTimerBtn" class="btn btn-danger"><i class="fas fa-stop"></i> Reset</button></div></div></div></div>
+<div class="card"><div class="card-header"><h3>Calendar</h3><div><button id="prevMonthBtn" class="btn btn-secondary btn-sm"><i class="fas fa-chevron-left"></i></button><span id="currentMonth" style="margin:0 .5rem;font-weight:600"></span><button id="nextMonthBtn" class="btn btn-secondary btn-sm"><i class="fas fa-chevron-right"></i></button></div></div><div class="card-body"><div id="calendar" class="calendar-grid"></div></div></div>
+<div class="card"><div class="card-header"><h3>Academic</h3></div><div class="card-body"><div class="tabs"><button class="tab active" data-tab="tasks">Tasks</button><button class="tab" data-tab="assignments">Assignments</button><button class="tab" data-tab="quizzes">Quizzes</button><button class="tab" data-tab="exams">Exams</button></div><div id="tasksTab" class="tab-content active"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h4>Tasks</h4><button id="addTaskBtn" class="btn btn-primary btn-sm">+ Add</button></div><div id="tasksList"></div></div><div id="assignmentsTab" class="tab-content"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h4>Assignments</h4><button id="addAssignmentBtn" class="btn btn-primary btn-sm">+ Add</button></div><div id="assignmentsList"></div></div><div id="quizzesTab" class="tab-content"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h4>Quizzes</h4><button id="addQuizBtn" class="btn btn-primary btn-sm">+ Add</button></div><div id="quizzesList"></div></div><div id="examsTab" class="tab-content"><div style="display:flex;justify-content:space-between;margin-bottom:8px"><h4>Exams</h4><button id="addExamBtn" class="btn btn-primary btn-sm">+ Add</button></div><div id="examsList"></div></div></div></div>
+</div><div>
+<div class="card"><div class="card-header"><h3>Profile</h3><button id="editProfileBtn" class="btn btn-primary btn-sm">Edit</button></div><div class="card-body"><div><b>Name:</b> <span id="userName"></span></div><div><b>Dept:</b> <span id="userDepartment"></span></div><div><b>Level:</b> <span id="userLevel"></span></div><button id="editProfileBtn2" class="btn btn-ghost" style="width:100%;margin-top:8px;justify-content:center"><i class="fas fa-user-gear"></i> Edit Profile Settings</button></div></div>
+
+<!-- RESTORED: Study Hours Detailed + Study Streak Detailed with Restart -->
+<div class="card" style="border-left:4px solid #10b981"><div class="card-header"><h3><i class="fas fa-clock" style="color:#10b981"></i> Study Hours — Detailed</h3><div style="display:flex;gap:6px;align-items:center"><small id="totalHoursDetailRight" style="color:#6b7280">0h total</small><button id="restartHoursBtn" class="btn btn-warning btn-sm"><i class="fas fa-rotate"></i> Restart</button></div></div><div class="card-body"><div id="hoursBreakdown"><p class="empty-state">No sessions yet. Use Timer or Log Study</p></div><div id="weeklyHoursChart" style="margin-top:10px"></div></div></div>
+
+<div class="card" style="border-left:4px solid #f59e0b"><div class="card-header"><h3><i class="fas fa-fire" style="color:#f59e0b"></i> Study Streak — Detailed</h3><div style="display:flex;gap:6px;align-items:center"><small id="streakDetailRight">0 days</small><button id="restartStreakBtn" class="btn btn-warning btn-sm"><i class="fas fa-rotate"></i> Restart</button></div></div><div class="card-body"><div id="streakCalendar" style="display:grid;grid-template-columns:repeat(7,1fr);gap:6px;margin-bottom:8px"></div><div id="streakHistory" style="background:#fffbeb;border:1px solid #fde68a;border-radius:8px;padding:8px;font-size:.85rem"></div></div></div>
+
+<div class="card"><div class="card-header"><h3>Courses</h3><button id="addCourseBtn" class="btn btn-primary btn-sm">Add</button></div><div class="card-body"><div id="coursesList"></div></div></div>
+<div class="card"><div class="card-header"><h3>Goals</h3><button id="addGoalBtn" class="btn btn-primary btn-sm">Add</button></div><div class="card-body"><div id="goalsList"></div></div></div>
+<div class="card"><div class="card-header"><h3>Notes</h3><button id="addNoteBtn" class="btn btn-primary btn-sm">Add</button></div><div class="card-body"><div id="notesList"></div></div></div>
+<div class="card"><div class="card-header"><h3>Recent Sessions</h3></div><div class="card-body"><div id="sessionsList"></div></div></div>
+</div></div></main>
+
+<!-- Modals -->
+<div id="profileModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Edit Profile</h3><div class="form-group"><label>Name</label><input id="profileName"></div><div class="form-group"><label>Department</label><input id="profileDepartmentInput"></div><div class="form-group"><label>Level</label><select id="profileLevelInput"><option value="">Select</option><option>ND1</option><option>ND2</option><option>HND1</option><option>HND2</option></select></div><button id="saveProfileBtn" class="btn btn-primary" style="width:100%">Save</button></div></div>
+<div id="courseModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Course</h3><input type="hidden" id="courseId"><div class="form-group"><label>Code</label><input id="courseCode" placeholder="CSC 201"></div><div class="form-group"><label>Title</label><input id="courseTitle"></div><div class="form-group"><label>Color</label><input type="color" id="courseColor" value="#3b82f6"></div><button id="saveCourseBtn" class="btn btn-primary">Save</button></div></div>
+<div id="taskModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Task</h3><input type="hidden" id="taskId"><div class="form-group"><label>Title</label><input id="taskTitle"></div><div class="form-group"><label>Course</label><select id="taskCourse"></select></div><div class="form-group"><label>Due</label><input type="date" id="taskDueDate"></div><div class="form-group"><label>Time</label><input type="time" id="taskDueTime" value="09:00"></div><div class="form-group"><label>Priority</label><select id="taskPriority"><option value="low">Low</option><option value="medium" selected>Medium</option><option value="high">High</option></select></div><button id="saveTaskBtn" class="btn btn-primary">Save</button></div></div>
+<div id="assignmentModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Assignment</h3><input type="hidden" id="assignmentId"><div class="form-group"><label>Title</label><input id="assignmentTitle"></div><div class="form-group"><label>Course</label><select id="assignmentCourse"></select></div><div class="form-group"><label>Due</label><input type="date" id="assignmentDueDate"></div><div class="form-group"><label>Time</label><input type="time" id="assignmentDueTime" value="09:00"></div><div class="form-group"><label>Description</label><textarea id="assignmentDescription"></textarea></div><button id="saveAssignmentBtn" class="btn btn-primary">Save</button></div></div>
+<div id="quizModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Quiz</h3><input type="hidden" id="quizId"><div class="form-group"><label>Title</label><input id="quizTitle"></div><div class="form-group"><label>Course</label><select id="quizCourse"></select></div><div class="form-group"><label>Date</label><input type="date" id="quizDate"></div><div class="form-group"><label>Time</label><input type="time" id="quizTime"></div><div class="form-group"><label>Topics</label><textarea id="quizTopics"></textarea></div><button id="saveQuizBtn" class="btn btn-primary">Save</button></div></div>
+<div id="examModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Exam</h3><div class="form-group"><label>Course</label><select id="examCourse"></select></div><div class="form-group"><label>Date</label><input type="date" id="examDate"></div><div class="form-group"><label>Time</label><input type="time" id="examTime"></div><div class="form-group"><label>Reminder</label><input type="time" id="examReminderTime" value="08:00"></div><div class="form-group"><label>Venue/Topics</label><textarea id="examTopics"></textarea></div><button id="saveExamBtn" class="btn btn-primary">Save</button></div></div>
+<div id="noteModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Note</h3><input type="hidden" id="noteId"><div class="form-group"><label>Title</label><input id="noteTitle"></div><div class="form-group"><label>Course</label><select id="noteCourse"></select></div><div class="form-group"><label>Content</label><textarea id="noteContent" rows="5"></textarea></div><button id="saveNoteBtn" class="btn btn-primary">Save</button></div></div>
+<div id="goalModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Add Goal</h3><div class="form-group"><label>Title</label><input id="goalTitle"></div><div class="form-group"><label>Target mins/day</label><input type="number" id="goalTarget"></div><div class="form-group"><label>Course</label><select id="goalCourse"></select></div><button id="saveGoalBtn" class="btn btn-primary">Save</button></div></div>
+<div id="sessionModal" class="modal"><div class="modal-content"><span class="close">&times;</span><h3>Log Study Session</h3><div class="form-group"><label>Course</label><select id="sessionCourse"></select></div><div class="form-group"><label>Date</label><input type="date" id="sessionDate"></div><div class="form-group"><label>Duration (minutes)</label><input type="number" id="sessionDuration" placeholder="60"></div><div class="form-group"><label>Notes</label><input id="sessionNotes"></div><button id="saveSessionBtn" class="btn btn-primary">Save</button></div></div>
+
+<script type="module" src="js/dashboard.js"></script>
+
+<!-- Chatbox - Meta AI Active -->
+<button id="chatbot-btn" title="Academic Assistant - like Meta AI"><i class="fas fa-robot"></i></button>
+<div id="chatbot-panel">
+  <div class="chat-head"><div><i class="fas fa-sparkles" style="color:#7c5cff"></i> Academic Assistant <small>Active • Like Meta AI • Answers anything academic</small></div><button id="chatClose" style="all:unset;cursor:pointer;padding:6px"><i class="fas fa-xmark"></i></button></div>
+  <div class="chat-body" id="chatBody">
+    <div class="msg bot">Hey <b id="chatUser">scholar</b> 👋 I'm your Academic Assistant — built like Meta AI, but for your studies. I can:<br>• Explain any topic step-by-step<br>• Solve math / physics / chemistry<br>• Structure essays & research<br>• Make study plans from your courses (<span id="chatCourseCount">0</span> courses detected)<br>• Summarize notes & quiz you<br><br>Ask me anything!<div class="suggest"><span class="s-chip" data-q="Explain binary search with example">Binary search</span><span class="s-chip" data-q="Solve: derivative of x^3 + 2x">Derivative</span><span class="s-chip" data-q="How to write introduction for SIWES report">SIWES intro</span><span class="s-chip" data-q="Give me a 7-day revision plan for CSC 300">7-day plan</span><span class="s-chip" data-q="What is polymorphism in OOP?">Polymorphism</span></div></div>
+  </div>
+  <div class="chat-input"><input id="chatInput" placeholder="Ask anything academic…"><button id="chatSend"><i class="fas fa-paper-plane"></i></button></div>
+</div>
+
+<div id="toast-container" style="position:fixed;bottom:20px;right:20px;z-index:9999;display:flex;flex-direction:column;gap:8px"></div>
+
+
+<!-- Notification Sounds - Added -->
+<audio id="notifSoundDing" preload="auto" src="data:audio/wav;base64,UklGRigAAABXQVZFZm10IBAAAAABAAEARKwAAIhYAQACABAAZGF0YQQAAAAAAA=="></audio>
+<audio id="reminderRingAudio" preload="auto" loop>
+  <source src="https://actions.google.com/sounds/v1/alarms/beep_short.ogg" type="audio/ogg">
+  <source src="https://actions.google.com/sounds/v1/alarms/beep_short.mp3" type="audio/mpeg">
+</audio>
+
+
+<script>
+// === RESTORED & UPGRADED: Enable + Disable buttons + Sound (non-destructive) ===
+document.addEventListener('DOMContentLoaded',()=>{
+  const enBtn=document.getElementById('enableNotifBtn');
+  const disBtn=document.getElementById('disableNotifBtn');
+  const testBtn=document.getElementById('testRemBtn');
+  const KEY='sp_notifications_disabled';
+  const isDis=()=>localStorage.getItem(KEY)==='1';
+
+  function playDing(){
+    try{
+      const ctx = new (window.AudioContext || window.webkitAudioContext)();
+      const o = ctx.createOscillator();
+      const g = ctx.createGain();
+      o.type='sine';
+      o.frequency.setValueAtTime(880, ctx.currentTime);
+      o.frequency.exponentialRampToValueAtTime(1320, ctx.currentTime+0.15);
+      g.gain.setValueAtTime(0, ctx.currentTime);
+      g.gain.linearRampToValueAtTime(0.35, ctx.currentTime+0.02);
+      g.gain.exponentialRampToValueAtTime(0.001, ctx.currentTime+0.45);
+      o.connect(g); g.connect(ctx.destination); o.start(); o.stop(ctx.currentTime+0.5);
+    }catch(e){}
+    // also try audio element
+    try{ const a=document.getElementById('notifSoundDing'); if(a){ a.currentTime=0; a.volume=0.7; a.play().catch(()=>{});} }catch(e){}
+  }
+
+  function refreshEn(){
+    if(!enBtn) return;
+    const granted=typeof Notification!=='undefined' && Notification.permission==='granted';
+    const dis=isDis();
+    if(granted && !dis){
+      // ENABLED state
+      enBtn.innerHTML='<i class="fas fa-check"></i> Enabled';
+      enBtn.className='btn btn-success btn-sm';
+      enBtn.style.borderRadius='999px';
+      enBtn.title='Notifications are ON - click Disable to turn off';
+      if(disBtn){ disBtn.style.display='inline-flex'; disBtn.innerHTML='<i class="fas fa-bell-slash"></i> Disable'; disBtn.className='btn btn-danger btn-sm'; disBtn.style.borderRadius='999px'; }
+    } else {
+      // DISABLED or not granted
+      enBtn.innerHTML='<i class="fas fa-bell-slash"></i> Enable';
+      enBtn.className='btn btn-ghost btn-sm';
+      enBtn.style.borderRadius='999px';
+      enBtn.title='Click to enable notifications with sound';
+      if(disBtn){ 
+        if(dis){ disBtn.style.display='none'; } 
+        else { disBtn.style.display='none'; } // hide Disable when already disabled, to keep UI clean
+      }
+    }
+  }
+  refreshEn();
+
+  // ENABLE
+  enBtn?.addEventListener('click', async()=>{
+    const dis=isDis();
+    if(!dis && typeof Notification!=='undefined' && Notification.permission==='granted'){
+      // Already enabled - just play sound to confirm
+      playDing();
+      try{const m=await import('./js/notifications.js'); m.showNotification('Already Enabled','Notifications are already ON with sound!','success');}catch(e){}
+      return;
+    }
+    if(typeof Notification==='undefined') return alert('Notifications not supported in this browser');
+    let perm=Notification.permission;
+    if(perm!=='granted'){ try{ perm=await Notification.requestPermission(); }catch(e){} }
+    if(perm==='granted'){
+      localStorage.removeItem(KEY);
+      refreshEn();
+      playDing();
+      try{
+        const m=await import('./js/notifications.js');
+        m.showNotification('🔔 Enabled with Sound','Reminders active! You will hear a sound when due today/tomorrow.','success');
+        // Also play ring for 1 sec to demonstrate
+        if(m.playTestSound) m.playTestSound();
+      }catch(e){ alert('Enabled! You will get sound notifications.'); }
+    } else {
+      alert('Permission denied. Please enable notifications in browser settings (🔒 icon in address bar).');
+      refreshEn();
+    }
+  });
+
+  // DISABLE - explicit button
+  disBtn?.addEventListener('click', async()=>{
+    localStorage.setItem(KEY,'1');
+    refreshEn();
+    playDing();
+    try{
+      const m=await import('./js/notifications.js');
+      // Stop any ringing
+      if(window.stopAllSnoozes) window.stopAllSnoozes();
+      m.showNotification('🔕 Disabled','Notifications turned OFF. No sound or popups. Click Enable to turn on again.','info');
+    }catch(e){ alert('Disabled - notifications off.'); }
+  });
+
+  // TEST with sound
+  testBtn?.addEventListener('click', async()=>{
+    if(isDis()){ alert('Notifications are disabled. Click Enable first to hear sound.'); return; }
+    playDing();
+    try{
+      const m=await import('./js/notifications.js');
+      // Test uses popup with sound + snooze
+      if(window.testReminderPopup) window.testReminderPopup();
+      else m.showNotification('🔊 Test Sound','This is how reminders sound! 🔊 You will hear ringing + popup with Snooze.','warning');
+    }catch(e){
+      alert('🔊 Test sound played!');
+      playDing();
+    }
+  });
+
+  // Expose playDing globally for other modules
+  window.playNotifSound = playDing;
+});
+</script>
+
+</body></html>
